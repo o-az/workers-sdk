@@ -7,6 +7,7 @@ import { getCloudflareRegistryWithAccountNamespace } from "./registry";
 import {
 	checkExposedPorts,
 	cleanupDuplicateImageTags,
+	getLocalDockerPlatform,
 	runDockerCmd,
 	verifyDockerInstalled,
 } from "./utils";
@@ -31,7 +32,12 @@ export async function pullEgressInterceptorImage(
 	dockerPath: string
 ): Promise<void> {
 	const image = getEgressInterceptorImage();
-	await runDockerCmd(dockerPath, ["pull", image, "--platform", "linux/amd64"]);
+	await runDockerCmd(dockerPath, [
+		"pull",
+		image,
+		"--platform",
+		getLocalDockerPlatform(),
+	]);
 }
 
 export async function pullImage(
@@ -69,9 +75,8 @@ export async function pullImage(
 	const pull = runDockerCmd(dockerPath, [
 		"pull",
 		options.image_uri,
-		// All containers running on our platform need to be built for amd64 architecture, but by default docker pull seems to look for an image matching the host system, so we need to specify this here
 		"--platform",
-		"linux/amd64",
+		getLocalDockerPlatform(),
 	]);
 	const ready = pull.ready.then(async ({ aborted }: { aborted: boolean }) => {
 		if (!aborted) {

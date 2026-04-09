@@ -7,12 +7,13 @@ import type {
 	ImageURIConfig,
 	WranglerLogger,
 } from "./types";
+import { getLocalDockerPlatform } from "./utils";
 
 export async function constructBuildCommand(
 	options: BuildArgs,
 	logger?: WranglerLogger
 ) {
-	const platform = options.platform ?? "linux/amd64";
+	const platform = options.platform ?? getLocalDockerPlatform();
 	const buildCmd = [
 		"build",
 		"--load",
@@ -114,7 +115,7 @@ export async function buildImage(
 		pathToDockerfile: options.dockerfile,
 		buildContext: options.image_build_context,
 		args: options.image_vars,
-		platform: "linux/amd64",
+		platform: getLocalDockerPlatform(),
 	});
 
 	return dockerBuild(dockerPath, { buildCmd, dockerfile });

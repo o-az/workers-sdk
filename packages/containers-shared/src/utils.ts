@@ -1,9 +1,22 @@
 import { execFileSync, spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
+import { arch } from "node:os";
 import { UserError } from "@cloudflare/workers-utils";
 import { dockerImageInspect } from "./inspect";
 import type { ContainerDevOptions } from "./types";
 import type { StdioOptions } from "node:child_process";
+
+/**
+ * Returns the Docker platform string matching the host architecture.
+ * On ARM64 hosts (e.g. Apple Silicon Macs), returns "linux/arm64";
+ * otherwise returns "linux/amd64".
+ *
+ * This is used for local development only — production deployments to
+ * Cloudflare's platform always target linux/amd64.
+ */
+export function getLocalDockerPlatform(): string {
+	return arch() === "arm64" ? "linux/arm64" : "linux/amd64";
+}
 
 /** helper for simple docker command call that don't require any io handling */
 export const runDockerCmd = (
